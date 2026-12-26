@@ -109,6 +109,46 @@ Endpoints (all but `/health` require `Authorization: Bearer <token>`):
 `event: <name>\ndata: <json>\n\n`. Conversation history and feedback are kept in memory
 per-process (see Known limits below).
 
+### Local dev setup: backend + frontend together (Phase 6)
+
+Run the API and the Next.js UI side by side for local development.
+
+**1. Backend** (from the repo root, with the virtualenv from Setup above active):
+
+    copy .env.example .env          # Windows (cp on macOS / Linux), if you haven't already
+
+Set at least `API_TOKENS` in `.env` so the frontend's login screen has a token to
+accept, e.g.:
+
+    API_TOKENS={"tok_alice": {"user_id": "alice", "roles": ["employee"], "permitted_data_sources": ["sales"]}}
+
+Then start the server:
+
+    uvicorn app.api.app:create_app --factory --reload
+
+By default the API only accepts cross-origin requests from
+`http://localhost:3000` and `http://127.0.0.1:3000` (see `CORSMiddleware` in
+`app/api/app.py`). If you serve the frontend from a different origin, set
+`CORS_ALLOW_ORIGINS` in `.env` to a comma-separated list of allowed origins.
+
+**2. Frontend** (from `web/`):
+
+    npm install
+    copy .env.example .env.local    # Windows (cp on macOS / Linux)
+    npm run dev
+
+`web/.env.local` needs `NEXT_PUBLIC_API_BASE_URL` pointing at the backend
+(defaults to `http://localhost:8000` if unset — see `web/src/lib/config.ts`).
+Open [http://localhost:3000](http://localhost:3000), and paste one of the
+bearer tokens from `API_TOKENS` (e.g. `tok_alice`) into the login screen to
+connect.
+
+Other frontend commands (run from `web/`):
+
+    npm run test     # vitest, run once
+    npm run lint     # eslint
+    npm run build    # production build / type-check
+
 ### Streamlit test screen (Phase 5)
 
 An optional internal screen that talks to the `Assistant` directly (no server needed):
