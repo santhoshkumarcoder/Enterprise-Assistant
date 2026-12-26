@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Enterprise Assistant — frontend
 
-## Getting Started
+Next.js UI for the Enterprise Multi-Agent Assistant: a chat screen (streamed
+answers, citations, SQL/chart viewers, clarification prompts) and an "office"
+screen that visualizes the Supervisor/agent workflow live, in both 2D and 3D
+(`@react-three/fiber`).
 
-First, run the development server:
+This is the frontend half only. The FastAPI backend lives at the repo root —
+see the root [`README.md`](../README.md) for how to run it, including the
+`API_TOKENS` and `CORS_ALLOW_ORIGINS` settings this app depends on.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Prerequisites
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Node.js 20+
+- The backend running locally (see root README's "Local dev setup" section)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+    npm install
+    copy .env.example .env.local    # Windows (cp on macOS / Linux)
+    npm run dev
 
-## Learn More
+Open [http://localhost:3000](http://localhost:3000). The app starts on a login
+screen asking for a bearer token — use one of the tokens configured in the
+backend's `API_TOKENS` (e.g. `tok_alice`).
 
-To learn more about Next.js, take a look at the following resources:
+### Environment variables (`.env.local`)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+    NEXT_PUBLIC_API_BASE_URL   Base URL of the FastAPI backend (default: http://localhost:8000)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+    npm run dev          Start the dev server (Turbopack)
+    npm run build         Production build + type-check
+    npm run start         Serve a production build
+    npm run lint          ESLint
+    npm run test          Run the vitest suite once
+    npm run test:watch    Run vitest in watch mode
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+    src/app/              Next.js App Router pages (/, /chat)
+    src/components/chat/   Chat screen: message list, composer, citations, SQL/chart viewers
+    src/components/office/ Office screen: 2D graphic and 3D (react-three-fiber) agent status view
+    src/components/ui/    Shared primitives (button, card, tabs, ...)
+    src/lib/               API client, auth, chat state reducer, shared types
+
+## WebGL fallback
+
+The office screen's 3D view needs WebGL (`src/lib/webgl.ts`). If it's
+unavailable, the 3D toggle is disabled and the screen falls back to the 2D
+view automatically.
