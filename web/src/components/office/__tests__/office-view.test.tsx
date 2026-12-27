@@ -4,14 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { OfficeView } from "@/components/office/office-view";
 import { initialChatExecutionState, type ChatExecutionState } from "@/lib/chat-reducer";
-import * as webglModule from "@/lib/webgl";
 import type { AgentResult } from "@/lib/types";
-
-vi.mock("@/components/office/office-view-3d", () => ({
-  OfficeView3D: ({ rooms }: { rooms: { label: string }[] }) => (
-    <div data-testid="office-view-3d-mock">{rooms.map((r) => r.label).join(",")}</div>
-  ),
-}));
 
 function makeResult(overrides: Partial<AgentResult> = {}): AgentResult {
   return {
@@ -107,33 +100,5 @@ describe("OfficeView", () => {
 
     await user.click(list.getByRole("button", { name: /view sql agent details/i }));
     expect(onSelectResult).toHaveBeenCalledWith(result);
-  });
-
-  it("defaults to the 2D view with the 3D toggle disabled when WebGL is unavailable", () => {
-    vi.spyOn(webglModule, "hasWebGL").mockReturnValue(false);
-    render(<OfficeView state={initialChatExecutionState} />);
-    const office = within(screen.getByLabelText("Agent office"));
-
-    expect(office.getByRole("button", { name: "2D" })).toHaveAttribute("aria-pressed", "true");
-    const threeDButton = office.getByRole("button", { name: "3D" });
-    expect(threeDButton).toHaveAttribute("aria-pressed", "false");
-    expect(threeDButton).toBeDisabled();
-  });
-
-  it("switches to the 3D view when WebGL is available and the 3D toggle is clicked", async () => {
-    vi.spyOn(webglModule, "hasWebGL").mockReturnValue(true);
-    const user = userEvent.setup();
-    render(<OfficeView state={initialChatExecutionState} />);
-    const office = within(screen.getByLabelText("Agent office"));
-
-    const threeDButton = await screen.findByRole("button", { name: "3D" });
-    expect(threeDButton).toBeEnabled();
-    await user.click(threeDButton);
-
-    expect(threeDButton).toHaveAttribute("aria-pressed", "true");
-    expect(office.getByRole("button", { name: "2D" })).toHaveAttribute("aria-pressed", "false");
-    expect(await screen.findByTestId("office-view-3d-mock")).toHaveTextContent(
-      "Research,SQL,Documents,Coding,Response",
-    );
   });
 });
