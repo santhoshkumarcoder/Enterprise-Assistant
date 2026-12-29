@@ -53,7 +53,7 @@ export function AgentTimeline({
               className={cn(
                 "size-3.5 shrink-0",
                 meta.className,
-                task.status === "running" && "animate-spin",
+                task.status === "running" && "motion-safe:animate-spin",
               )}
             />
             <span className="font-medium text-foreground/80">{task.agent}</span>

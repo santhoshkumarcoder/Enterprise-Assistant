@@ -94,7 +94,10 @@ export function OfficeView({
           )}
         >
           <WorkflowIcon
-            className={cn("size-6", supStatus === "working" && "animate-pulse text-primary")}
+            className={cn(
+              "size-6",
+              supStatus === "working" && "text-primary motion-safe:animate-pulse",
+            )}
           />
           <span className="text-sm font-semibold">Supervisor</span>
           <RoomStatusBadge status={supStatus} />
@@ -185,7 +188,7 @@ function RoomNode({
     <div className="flex flex-col items-center gap-1">
       <div className="relative h-6 w-px bg-border" aria-hidden="true">
         {isActive && (
-          <span className="absolute left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-primary animate-[office-flow_1.1s_linear_infinite]" />
+          <span className="absolute left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-primary motion-safe:animate-[office-flow_1.1s_linear_infinite]" />
         )}
       </div>
       {onSelect ? (
@@ -203,7 +206,7 @@ function RoomStatusBadge({ status }: { status: RoomStatus }) {
   const Icon = STATUS_ICON[status];
   return (
     <span className={cn("flex items-center gap-1 text-[11px] font-medium", STATUS_TEXT_CLASS[status])}>
-      <Icon className={cn("size-3", status === "working" && "animate-spin")} />
+      <Icon className={cn("size-3", status === "working" && "motion-safe:animate-spin")} />
       {STATUS_LABEL[status]}
     </span>
   );

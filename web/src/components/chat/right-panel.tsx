@@ -1,15 +1,26 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { XIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Citations } from "@/components/chat/citations";
-import { CodeBlock } from "@/components/chat/code-block";
-import { SqlViewer } from "@/components/chat/sql-viewer";
 import type { AgentResult, SqlResult } from "@/lib/types";
+
+// Deferred: pulls in recharts + prism-react-renderer, only needed once a
+// SQL or code result is actually selected.
+const CodeBlock = dynamic(
+  () => import("@/components/chat/code-block").then((m) => m.CodeBlock),
+  { loading: () => <Skeleton className="h-32 w-full" /> },
+);
+const SqlViewer = dynamic(
+  () => import("@/components/chat/sql-viewer").then((m) => m.SqlViewer),
+  { loading: () => <Skeleton className="h-48 w-full" /> },
+);
 
 function isSqlResult(result: Record<string, unknown>): boolean {
   return typeof result.sql === "string" && Array.isArray(result.columns);
